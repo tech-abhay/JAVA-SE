@@ -131,7 +131,8 @@ B) Non-primitive  : String, Arrays, Classes, Interfaces, etc.
   boolean   1 bit*   boolean flag = true;
   (* JVM dependent)
 the single precision means in float is that it uses 32 bits to represent a floating-point number, which allows for a range of approximately ±3.40282347E+38F (6-7 significant decimal digits). The double precision means in double is that it uses 64 bits to represent a floating-point number, which allows for a range of approximately ±1.79769313486231570E+308 (15 significant decimal digits).
-the double
+the double precision means in double is that it uses 64 bits to represent a floating-point number, which allows for a range of approximately ±1.79769313486231570E+308 (15-16 significant decimal digits).
+keywords are the reserved words in Java that have a predefined meaning and cannot be used as identifiers (variable names, method names, class names, etc.). Examples of keywords include: int, float, if, else, while, for, class, public, static, void, return, etc. There are 50 keywords in Java.
 =====================================================================
 */
 
