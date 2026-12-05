@@ -22,7 +22,7 @@
  *  - Decimal literal  -> double by default.   Use f for float:  3.14f
  *  - char is 2 bytes because Java uses Unicode (UTF-16), not 1-byte ASCII.
  */
-public class DataTypes {
+public class dataTypes {
 
     // Fields (class level) get DEFAULT values automatically.
     // Local variables (inside methods) do NOT, they must be assigned first.
