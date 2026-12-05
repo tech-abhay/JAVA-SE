@@ -350,4 +350,5 @@ public class lec11Functions {
  *   3. Write a recursive function to count digits of a number.
  *   4. Write a recursive function to check palindrome string.
  * ============================================================
- */
+LOCAL VARIABLE IN BRACES , GLOABAL VARIABLES! 
+*/
