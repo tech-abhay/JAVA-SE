@@ -15,7 +15,7 @@ public class lec15StaticnFinal {
     }
     public static void main(String[] args) {
        // Static keyword
-       Student.college = "RGPV BHOPAL"
+       Student.college = "RGPV BHOPAL";
         Student s1 = new Student("Abhay", 022, 127, Student.college)
     }
 }
