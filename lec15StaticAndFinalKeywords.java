@@ -23,7 +23,7 @@
  * ============================================================
  */
 
-public class StaticAndFinal {
+public class lec15StaticAndFinalKeywords {
 
     // ========================================================
     // PART 1 : TYPES OF VARIABLES
