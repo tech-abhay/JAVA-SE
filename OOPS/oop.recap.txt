@@ -1,0 +1,605 @@
+==============================================================
+ JAVA REVISION NOTES  (Lec 11 to Lec 22)   -   by Abhay
+==============================================================
+ Kaise use karna hai:
+   1. Pehle har section ke "RECALL" box me jo likha hai, file band karke
+      apne shabdon me bolo / likho. Atko to wapas dekho.
+   2. "TRAPS" wale part me output PEHLE predict karo, phir code run karo.
+   3. Last me MASTER TRAPS aur RAPID-FIRE Q&A se khud ka test lo.
+   4. Naye lecture ke notes end ki "ADD YOUR NEW LECTURES HERE" me daalo.
+
+ Contents
+   01  Functions (Lec 11)
+   02  Objects, memory, call by value, copy (Lec 14)
+   03  static and final (Lec 15)
+   04  Inheritance (Lec 16-17)
+   05  Polymorphism (Lec 17)
+   06  Abstraction: abstract class, interface (Lec 17-18)
+   07  Wrapper classes, autoboxing, Integer cache, POJO (Lec 18)
+   08  Java I/O: streams, BufferedReader, Scanner (Lec 20)
+   09  Immutability (Lec 21)
+   10  Object class: equals, hashCode, toString, clone (Lec 22)
+   11  MASTER TRAPS (predict the output)
+   12  Master comparison tables
+   13  RAPID-FIRE Interview Q&A
+   14  Revision checklist
+   15  ADD YOUR NEW LECTURES HERE
+
+
+==============================================================
+ 01. FUNCTIONS (METHODS)                                (Lec 11)
+==============================================================
+ What      : named block of code that does one job. Write once, call many times.
+ Why       : reuse, readable code, easy debugging, modular, easy to maintain.
+
+ Syntax    :  accessModifier static returnType name(parameters) { body; return value; }
+              parameters = in the definition,  arguments = values you pass in the call.
+
+ 4 TYPES (by input / output)
+   1. no input, no output  : static void greet()
+   2. input, no output     : static void sayHello(String name)
+   3. no input, output     : static int getNumber()
+   4. input and output     : static int multiply(int a, int b)
+
+ main method : public static void main(String[] args)
+   public  -> JVM (outside the class) must reach it
+   static  -> JVM calls it without making an object
+   void    -> returns nothing to JVM
+   String[] args -> command-line arguments
+   Program starts from main().
+
+ OVERLOADING (compile-time polymorphism)
+   same name, DIFFERENT parameters (count / type / order of types).
+   Only changing the return type is NOT overloading (compile error).
+   Java picks in this order: exact match -> widening -> boxing -> varargs.
+
+ CHAINING
+   a) nested calls:     multiply(sum(2,3), sum(1,1))   (inner runs first)
+   b) method chaining:  calc.add(10).subtract(3)       (each method does 'return this')
+
+ RECURSION  (function calls itself)
+   Needs: BASE CASE (when to stop) + RECURSIVE CASE (smaller problem).
+   No base case -> StackOverflowError.
+   factorial(n) = n * factorial(n-1),  fib(n) = fib(n-1) + fib(n-2)
+   Recursion = short code, more memory. Loop = faster, less memory.
+
+ Varargs : int... nums  (acts like an array inside; must be the LAST parameter)
+
+ RECALL: 4 types? why static main? what decides which overload runs?
+
+
+==============================================================
+ 02. OBJECTS, MEMORY, CALL BY VALUE, COPY               (Lec 14)
+==============================================================
+ STACK : local variables, method calls (small, fast).
+ HEAP  : all objects (big, Garbage Collector cleans it).
+   Student s = new Student();   -> 's' (on stack) holds a REFERENCE (address)
+                                   the object itself is on the heap.
+ Object = header (about 12 bytes) + fields + padding (total multiple of 8).
+   (typical 64-bit JVM; exact size depends on the JVM)
+
+ == on objects compares ADDRESSES. Use equals() for content.
+ Student s2 = s1;  copies the REFERENCE, no new object. Both point to ONE object.
+
+ JAVA IS ALWAYS CALL BY VALUE  (no call by reference at all)
+   Primitive    : a copy of the value goes in. Original safe.
+   Object       : a copy of the ADDRESS goes in.
+      - change the object's fields through it   -> VISIBLE outside (same object)
+      - reassign the parameter (s = new ...)    -> NOT visible outside
+   Swap(a, b) of two variables is impossible in Java.
+   C++ has both call by value and call by reference; C has only by value.
+
+ SHALLOW vs DEEP COPY
+   Shallow : new outer object, inner objects are SHARED (changes show in both).
+   Deep    : new outer object AND new inner objects (fully independent).
+   Plain assignment (p2 = p1) is not even a copy.
+   How to copy: copy constructor (best), clone(), array.clone(), serialization.
+
+ TRAP: Student[] b = a.clone() is shallow: same Student objects inside.
+
+ RECALL: why does reassigning a parameter not change the caller's variable?
+
+
+==============================================================
+ 03. static AND final                                   (Lec 15)
+==============================================================
+ static = belongs to the CLASS, not to any object.
+   static variable : ONE copy shared by all objects (e.g. college name).
+   static method   : call with ClassName.method(); cannot use 'this' or
+                     instance variables directly.
+   static block    : runs ONCE when the class is loaded.
+   static nested class : doesn't need an outer object.
+   Access: ClassName.variable (not this.variable).
+   static methods are NOT overridden (they are "hidden").
+   Instance variables : each object has its OWN copy.
+
+ final
+   final variable : value can be assigned only once (constant). Name in UPPER_CASE.
+                    "blank final" is assigned once inside the constructor.
+   final reference: reference can't change, but the OBJECT it points to CAN change.
+                    final StringBuilder sb; sb.append("x") is allowed.
+   final method   : child class cannot override it.
+   final class    : cannot be extended (String, Integer).
+   final parameter: cannot be reassigned inside the method.
+   public static final double PI = 3.14;   (typical constant)
+
+ ORDER when new Child() runs (first time):
+   1 Parent static blocks, 2 Child static blocks (once),
+   3 Parent instance block, 4 Parent constructor,
+   5 Child instance block,  6 Child constructor.
+
+ COMMON COMPILE ERRORS you saw:
+   - class Student() { }      -> no brackets after class name
+   - this.rollnumber          -> Java is case-sensitive (rollNumber)
+   - static inside non-static inner class (Java 15 and below), and
+     'non-static variable this cannot be referenced from a static context'
+     -> make the nested class 'static'.
+
+ RECALL: static vs instance variable? final reference vs immutable object?
+
+
+==============================================================
+ 04. INHERITANCE                                        (Lec 16-17)
+==============================================================
+ extends : child (subclass) gets the accessible fields/methods of parent (superclass).
+ IS-A    : Dog IS-A Animal. If "X is a Y" sounds wrong, use composition (HAS-A).
+ Why     : code reuse, less bugs, extensibility, makes polymorphism possible.
+
+ TYPES
+   single, multilevel (C->B->A), hierarchical (B and C both extend A)  : allowed.
+   multiple inheritance with CLASSES : NOT allowed (diamond problem).
+   use interfaces for multiple "parents".
+
+ WHAT IS INHERITED
+   private members  : exist in the object but child cannot access them directly
+                      (use getters).
+   protected/public : accessible in child.
+   constructors     : NOT inherited (but child CALLS them with super(...)).
+
+ ACCESS TABLE      same class | same package | child (other pkg) | everywhere
+   private              yes         no              no               no
+   default              yes         yes             no               no
+   protected            yes         yes             yes              no
+   public               yes         yes             yes              yes
+
+ CONSTRUCTOR CHAINING
+   super(...) must be the FIRST line. If you don't write it, Java adds super().
+   If the parent has no no-arg constructor, the child MUST call super(args)
+   (else compile error).
+   Parent constructor ALWAYS runs before the child's.
+   this(...) and super(...) can't be used together (both must be first line).
+ this  = current object.   super = parent part (super.method(), super.field).
+
+ Composition (HAS-A): Car HAS-A Engine. "Favour composition over inheritance".
+ Every class extends Object automatically.
+
+ RECALL: why no multiple inheritance with classes? order of constructors?
+
+
+==============================================================
+ 05. POLYMORPHISM                                       (Lec 17)
+==============================================================
+ poly = many, morph = forms. Same call, different behaviour.
+
+ 1) COMPILE-TIME (static) = OVERLOADING
+      same class, same name, different parameters. Decided at compile time.
+ 2) RUNTIME (dynamic)     = OVERRIDING
+      child re-writes parent's INSTANCE method (same signature).
+      Parent reference + child object -> child's method runs (dynamic dispatch).
+
+ OVERRIDING RULES
+   - same name and parameters
+   - return type same or a subtype (covariant return)
+   - access same or WIDER (can't reduce: public -> private is an error)
+   - cannot override: private, static, final methods
+   - cannot throw broader checked exceptions
+   - use @Override (compiler catches typos)
+
+ UPCASTING   : Animal a = new Dog();   automatic, safe.
+ DOWNCASTING : Dog d = (Dog) a;        manual, risky -> check with instanceof first.
+               Wrong cast -> ClassCastException.
+ The METHODS you can call depend on the REFERENCE type.
+ The method that RUNS depends on the ACTUAL OBJECT.
+
+ WHAT IS NOT POLYMORPHIC  (very important)
+   - static methods   -> decided by reference type (hiding, not overriding)
+   - private methods  -> not visible to child
+   - final methods    -> cannot be overridden
+   - fields/variables -> decided by REFERENCE type, never overridden
+
+     A a = new B();
+     a.fun();   // static: A's version      a.name;  // field: A's field
+     a.show();  // instance: B's version (overridden)
+
+ Overloading + overriding mix trap:
+     class P { void show(Object o) }   class Q extends P { void show(String s) }
+     P ref = new Q();  ref.show("hi");  -> P.show(Object)  (Q's is an overload, not override)
+
+ Benefit: write code for the parent type (Payment p); new children plug in
+ without changing old code.
+
+ RECALL: overloading vs overriding table? which things are NOT polymorphic?
+
+
+==============================================================
+ 06. ABSTRACTION: ABSTRACT CLASS AND INTERFACE          (Lec 17-18)
+==============================================================
+ Abstraction = show WHAT, hide HOW. (Encapsulation = hide DATA.)
+ Two tools: abstract class (partial, 0-100%) and interface (full, 100%).
+ Low level  = concrete classes + main.   High level = abstract classes + interfaces.
+ Write logic against HIGH level types, plug in LOW level classes.
+
+ ABSTRACT CLASS
+   - cannot be instantiated (new Animal() -> error)
+   - can have abstract methods (no body) AND normal methods
+   - CAN have: constructor (called via super), fields, static methods,
+               private methods (normal), final methods
+   - can have NO abstract method (used to block direct object creation)
+   - cannot be final (abstract needs a child, final blocks children)
+   - child must implement ALL abstract methods, else child is abstract too
+   - can implement an interface without implementing all its methods
+   - ILLEGAL on a method: abstract + final / private / static
+   - Constructors cannot be abstract.
+   - Class with even ONE abstract method must be declared abstract.
+   - Trap: calling an abstract method inside the constructor -> child's fields
+     are not ready (0/null).
+   - Template Method pattern: parent has final process() fixing the steps.
+
+ INTERFACE
+   - contract: "implementing class MUST provide these methods"
+   - methods are public abstract by default; implementing methods must be PUBLIC
+   - default method (has body, optional override), static method (call via
+     InterfaceName.m()), private methods (Java 9+)
+   - fields are public static final (constants)
+   - no constructor, no object, no instance variables
+   - class: implements MANY interfaces; interface: extends MANY interfaces
+   - two interfaces with the same default method -> class MUST override and can
+     pick one: Walker.super.move();
+   - Functional interface = exactly ONE abstract method (lambda friendly).
+
+ ABSTRACT CLASS vs INTERFACE
+   Parents         : one class only          | many interfaces
+   Keyword         : extends                 | implements
+   Methods         : abstract + normal       | abstract + default + static
+   Variables       : any                     | public static final only
+   Constructor     : yes                     | no
+   Use when        : related classes (IS-A), | unrelated classes share an
+                     share code and state    | ability (Runnable, Comparable)
+
+ ABSTRACTION vs ENCAPSULATION
+   Abstraction  : hide complexity (what, not how)  -> abstract class / interface
+   Encapsulation: hide data (private + getter/setter + validation) -> access modifiers
+
+ RECALL: when abstract class, when interface? why abstract can't be final?
+
+
+==============================================================
+ 07. WRAPPERS, AUTOBOXING, INTEGER CACHE, POJO          (Lec 18)
+==============================================================
+ One public class per file: file name = public class name.
+
+ WRAPPER CLASSES
+   byte Byte | short Short | int Integer | long Long
+   float Float | double Double | char Character | boolean Boolean
+   Why: collections/generics need objects (List<int> not allowed), can be null,
+        utility methods. All wrappers are IMMUTABLE.
+   int: default 0, never null, faster.   Integer: default null, object.
+
+ AUTOBOXING : int -> Integer  (compiler uses Integer.valueOf(x))
+ UNBOXING   : Integer -> int  (compiler uses y.intValue())
+   Happens in: assignment, method arguments, collections, arithmetic,
+               comparison with a primitive.
+ NullPointerException: unboxing a null wrapper.
+      Integer n = null; int x = n;          // NPE
+      int v = map.get("missing");           // NPE   (use getOrDefault)
+
+ == vs equals on wrappers
+   Integer cache: values -128 to 127 are reused (same object).
+      Integer a=127,b=127 -> a==b TRUE
+      Integer a=128,b=128 -> a==b FALSE  (use equals / intValue)
+   Cache also in Byte, Short, Long (-128..127), Character (0..127), Boolean.
+   NO cache for Float, Double.
+   Range can be changed with -XX:AutoBoxCacheMax=<n>.
+   new Integer(5) is deprecated, always creates a new object -> use valueOf.
+   Integer(200) == int(200) -> TRUE (Integer is unboxed).
+
+ TRAPS
+   list.remove(1)                   -> removes INDEX 1
+   list.remove(Integer.valueOf(1))  -> removes VALUE 1
+   Long l = 127L;  l.equals(127)    -> FALSE (127 is Integer);  l.equals(127L) TRUE
+   show(long) vs show(Integer), show(5) -> show(long): widening beats boxing
+   Long total in a loop is slow (new object on every +=); use primitive long.
+
+ Utilities: Integer.parseInt("12"), Integer.valueOf("12"), Integer.toString(5),
+   Integer.MAX_VALUE / MIN_VALUE, Integer.compare(a,b), Integer.toBinaryString(10),
+   Character.isDigit(c), Double.parseDouble("2.5")
+
+ POJO = Plain Old Java Object
+   private fields + getters/setters + no-arg constructor (+ toString/equals/hashCode),
+   no business logic, no framework dependency. Spring/Hibernate/Jackson fill POJOs.
+   Java 16+: record Student(int id, String name) {}  gives all of that automatically.
+
+ RECALL: why 127==127 true and 128==128 false? how does NPE happen in unboxing?
+
+
+==============================================================
+ 08. JAVA I/O                                           (Lec 20)
+==============================================================
+ System (java.lang, final class) has 3 static variables:
+   System.in   -> InputStream  (keyboard)
+   System.out  -> PrintStream  (screen)
+   System.err  -> PrintStream  (error output, separate channel)
+ System.out.println(): System(class) . out(PrintStream object) . println(method)
+ Streams are objects, so they can be redirected: System.setOut(...)
+
+ STREAM = flow of data between a source and a destination (file, console, memory, network).
+   Byte streams      : InputStream / OutputStream  (raw bytes, any data)  - both ABSTRACT
+   Character streams : Reader / Writer             (text, uses a charset like UTF-8)
+
+ HIERARCHY
+   InputStream : FileInputStream, ByteArrayInputStream, BufferedInputStream, DataInputStream
+   OutputStream: FileOutputStream, ByteArrayOutputStream, BufferedOutputStream, PrintStream
+   Source streams talk to a real place; wrapper streams add features
+   (Buffered = speed, Data = int/double/UTF, PrintStream = print/printf).
+
+ System.in.read() : reads ONE byte as an int (0-255); -1 = end of input.
+   'A' -> 65, Enter -> 10 (13 first on Windows). Cast to char to see the letter.
+ Hindi letter = 3 bytes in UTF-8, so byte-by-byte reading breaks text -> use Reader.
+
+ InputStreamReader : bridge, bytes -> characters (with a charset).
+ BufferedReader    : adds a buffer (8192 chars) + readLine(). Faster.
+   keyboard -> System.in -> InputStreamReader -> BufferedReader
+   new BufferedReader(new InputStreamReader(System.in))
+   Limits: only String/char, manual parsing (Integer.parseInt, split),
+           checked IOException, longer to write.
+ Scanner (java.util): next(), nextInt(), nextDouble(), nextLine(), hasNext().
+   Easy, no checked exception, slower (regex based, 1024-char buffer).
+   TRAP: nextInt() leaves "\n"; the following nextLine() returns "".
+         Fix: call nextLine() once extra, or read lines and parse.
+
+ Scanner vs BufferedReader: learning / small input -> Scanner.
+                            big input / speed      -> BufferedReader.
+ Never mix Scanner, BufferedReader, System.in.read() on the same System.in
+ (each reads ahead into its own buffer).
+ Closing a Scanner/reader on System.in closes System.in itself.
+ Use try-with-resources for files so streams always close.
+
+ RECALL: what does System.out.println mean part by part? why BufferedReader is faster?
+
+
+==============================================================
+ 09. IMMUTABILITY                                       (Lec 21)
+==============================================================
+ Immutable object: state can NEVER change after creation.
+ Examples: String, Integer (all wrappers), LocalDate, BigDecimal, List.of(...).
+
+ 5 RULES
+   1. final class
+   2. private final fields
+   3. no setters
+   4. constructor: DEEP COPY any mutable input (defensive copy)
+   5. getter: return a COPY of any mutable field
+   "Change" = make a NEW object:  student.withAge(29), s.toUpperCase().
+
+ Broken example: final fields + no setters, but storing/returning the caller's
+ College reference -> outside code can still change it.
+
+ Collections
+   List.copyOf(list)                 -> independent unmodifiable COPY
+   Collections.unmodifiableList(l)   -> read-only VIEW; original changes show through
+   Arrays: clone() in the constructor and in the getter
+ final variable is NOT immutable object (final list can still grow).
+
+ BENEFITS
+   Security   : validated data can't be changed afterwards.
+   Caching    : safe to share (String pool, Integer cache, cached hashCode).
+   Threading  : never changes -> thread-safe without locks.
+   Also safe as HashMap/HashSet keys.
+ COST: each change creates a new object (use StringBuilder for many changes).
+
+ Mutable key bug: put key, change key.id -> map.get(key) returns null
+ (hashCode changed, entry stuck in old bucket).
+ record = shallowly immutable. A List inside a record needs
+ List.copyOf in the compact constructor.
+
+ RECALL: 5 rules? unmodifiableList vs copyOf? why String is immutable?
+
+
+==============================================================
+ 10. OBJECT CLASS                                       (Lec 22)
+==============================================================
+ java.lang.Object = root of every class. 'extends Object' is added automatically.
+ Object variable can hold anything. 11 methods:
+   toString, equals, hashCode, getClass, clone, finalize, wait (x3), notify, notifyAll
+
+ toString : default = ClassName@hexHashCode. Override for readable output.
+            println(obj) and "text" + obj call it.
+
+ equals   : default is ==. Override to compare DATA.
+   Template:
+     if (this == obj) return true;
+     if (obj == null) return false;
+     if (obj.getClass() != this.getClass()) return false;
+     Student s = (Student) obj;
+     return age == s.age && Objects.equals(name, s.name);   // NOT name == s.name
+   Contract: reflexive, symmetric, transitive, consistent, equals(null) = false.
+
+ hashCode : Objects.hash(name, age)   (same fields as equals)
+   CONTRACT: a.equals(b) true  ->  hashCodes MUST be equal.
+             Same hashCode does NOT mean equal (collision: "Aa" and "BB" -> 2112).
+   HashMap/HashSet/Hashtable: hashCode finds the BUCKET, equals picks the entry.
+   equals without hashCode -> duplicates in HashSet, map.get() fails.
+   Always override BOTH, with the SAME fields.
+
+ getClass() : the real runtime class (getName(), getSimpleName()).
+ instanceof : true for the class and ALL its parents.
+     Animal a = new Animal();  a instanceof Dog    -> false
+     Animal d = new Dog();     d instanceof Animal -> true, d.getClass()==Animal.class -> false
+ In equals: getClass() = strict exact class; instanceof = allows subclasses.
+ a instanceof X is a compile error if a's type and X are on different branches.
+
+ clone()
+   Object.clone() is protected; class must implement Cloneable (marker interface,
+   no methods) else CloneNotSupportedException.
+   Default is SHALLOW (inner objects shared). DEEP: clone inner objects yourself.
+   Better: copy constructor. Override clone() as public with covariant return.
+
+ wait / notify / notifyAll (thread communication)
+   wait()      : release lock and sleep until notified
+   notify()    : wake ONE waiting thread; notifyAll() : wake ALL
+   Must be inside synchronized on the same object, else IllegalMonitorStateException.
+   Call wait() inside a while loop (spurious wakeups).
+   wait() releases the lock; Thread.sleep() keeps it.
+
+ finalize(): deprecated for removal. Never use. Use try-with-resources / close().
+ Objects (with s) helper: Objects.equals, Objects.hash, Objects.requireNonNull.
+
+ RECALL: equals+hashCode contract? what breaks if only equals is overridden?
+
+
+==============================================================
+ 11. MASTER TRAPS  (predict first, then run the lecture files)
+==============================================================
+  #  Code / situation                                         Answer
+ --  -------------------------------------------------------  ------------------------
+  1  A a = new B(); a.fun();  (both static fun())             A's fun (static: by reference)
+  2  A a = new B(); a.name;   (both have field 'name')        A's field
+  3  A a = new B(); a.show(); (instance, overridden in B)     B's show
+  4  Integer a=127,b=127; a==b                                true
+  5  Integer a=128,b=128; a==b                                false (use equals)
+  6  Integer 200 == int 200                                   true (unboxing)
+  7  list.remove(1) on List<Integer> [10,20,30,1]             removes index 1 -> [10,30,1]
+  8  Long l=127L; l.equals(127)                               false
+  9  show(long) and show(Integer); show(5)                    show(long)
+ 10  print('A') with print(int) and print(double)             print(int), prints 65
+ 11  Scanner: nextInt() then nextLine()                       "" (empty, leftover Enter)
+ 12  Constructor of parent calls abstract/overridden method;  child field is 0 / null
+     child field has initial value 5
+ 13  P ref = new Q(); ref.show("hi")                          P.show(Object) (overload not override)
+ 14  String s="a"; s.concat("b"); print s                     a  (String immutable)
+ 15  final StringBuilder sb; sb.append("x");                  allowed
+ 16  void change(Student s){ s = new Student(); }             caller's object unchanged
+ 17  void change(Student s){ s.name = "X"; }                  caller's object CHANGED
+ 18  Override equals only; add 2 equal objects to HashSet     size 2 (duplicates)
+ 19  "Aa".hashCode() == "BB".hashCode()                       true, but not equal
+ 20  Animal a = new Animal(); a instanceof Dog                false
+ 21  (Dog) animalThatIsReallyCat                              ClassCastException
+ 22  shallow clone, change inner object in the copy           original changes too
+ 23  Collections.unmodifiableList(orig); orig.add(..)         view also changes
+ 24  Integer n = null; int x = n;                             NullPointerException
+ 25  map.get("missing") assigned to int                       NullPointerException
+ 26  new Integer(5) == new Integer(5)                         false (and deprecated)
+ 27  abstract class with constructor: new it directly         compile error; child's super() calls it
+ 28  two interfaces, same default method, class doesn't       compile error until class overrides
+     override
+ 29  notify() outside synchronized                            IllegalMonitorStateException
+ 30  Student(String name) only, Child has no super(name)      compile error (no default constructor)
+
+
+==============================================================
+ 12. MASTER COMPARISON TABLES
+==============================================================
+ OVERLOADING vs OVERRIDING
+   Where        : same class              | parent + child
+   Signature    : different params        | same params
+   Decided at   : compile time            | runtime
+   Return type  : can differ              | same or covariant
+
+ == vs equals()
+   ==       : addresses (objects) / values (primitives)
+   equals() : content, only if the class overrides it (default behaves as ==)
+
+ ARRAY / ARRAYLIST style notes will be added in Collections lectures.
+
+ STRING / StringBuilder
+   String        : immutable, pooled
+   StringBuilder : mutable, not thread-safe, fast (StringBuffer = thread-safe, slower)
+
+ Scanner vs BufferedReader : see section 08.
+ Abstract class vs Interface : see section 06.
+ Shallow vs Deep copy : see section 02.
+
+
+==============================================================
+ 13. RAPID-FIRE INTERVIEW Q&A (one line answers)
+==============================================================
+  1. Is Java call by value or reference?   Always by value (objects: the address is copied).
+  2. What is polymorphism?                 Same call, different behaviour (overloading, overriding).
+  3. Can we override static method?        No, it is hidden (decided by reference type).
+  4. Can we override private/final?        No.
+  5. Are fields polymorphic?               No, decided by reference type.
+  6. Abstract class constructor?           Yes, called through super(...).
+  7. Abstract class final?                 No.
+  8. Abstract class without abstract methods?  Yes (blocks direct instantiation).
+  9. Interface can have constructor?       No.
+ 10. Interface variables?                  public static final.
+ 11. Multiple inheritance in Java?         Not with classes; yes with interfaces.
+ 12. Diamond problem with default methods? Class must override; use X.super.m().
+ 13. Why String is immutable?              Pool caching, security, thread safety, cached hash.
+ 14. final vs immutable?                   final = can't reassign; immutable = state can't change.
+ 15. Defensive copy?                       Own copy of mutable input/output to protect internals.
+ 16. equals-hashCode contract?             Equal objects must have equal hash codes.
+ 17. Why override both?                    HashMap/HashSet need both to find and compare keys.
+ 18. Shallow vs deep copy?                 Shallow shares inner objects, deep copies them too.
+ 19. clone() needs?                        Cloneable + override; default is shallow.
+ 20. Integer cache range?                  -128 to 127.
+ 21. Why NPE on unboxing?                  Unboxing null calls null.intValue().
+ 22. int vs Integer?                       primitive (never null) vs object (can be null).
+ 23. Scanner vs BufferedReader?            easy + slower vs fast + manual parsing.
+ 24. What is System.in?                    InputStream (keyboard bytes).
+ 25. InputStream vs Reader?                bytes vs characters.
+ 26. Why close streams?                    OS resources; use try-with-resources.
+ 27. wait() vs sleep()?                    wait releases lock (Object); sleep keeps it (Thread).
+ 28. instanceof vs getClass()?             instanceof includes parents; getClass is the exact class.
+ 29. What is POJO?                         Plain class: private fields, getters/setters, no framework.
+ 30. One public class per file why?        File name must equal the public class name.
+ 31. static vs instance?                   one shared copy per class vs one copy per object.
+ 32. this vs super?                        current object vs parent part.
+ 33. Constructor order in inheritance?     Parent first, then child.
+ 34. Can constructors be inherited?        No.
+ 35. Why composition over inheritance?     More flexible, no rigid parent-child tree.
+
+
+==============================================================
+ 14. REVISION CHECKLIST  (tick [x] after you can explain it WITHOUT notes)
+==============================================================
+ [ ] I can explain stack vs heap and why Java is call by value
+ [ ] I can write a deep copy and explain shallow copy
+ [ ] I know static / final in variable, method, class, block
+ [ ] I can predict constructor order in 3-level inheritance
+ [ ] I can list what is NOT polymorphic and why
+ [ ] I can explain overloading resolution (exact, widening, boxing, varargs)
+ [ ] I know 6+ abstract class rules and 6+ interface rules
+ [ ] I can explain abstract class vs interface with an example of each
+ [ ] I can explain Integer cache and 4 boxing traps
+ [ ] I can explain System.out.println part by part
+ [ ] I can explain Scanner vs BufferedReader and the nextInt/nextLine trap
+ [ ] I can build an immutable class with a mutable field
+ [ ] I can write equals + hashCode from memory
+ [ ] I can explain shallow vs deep clone
+ [ ] I solved all 5 practice questions at the end of each lecture file
+ [ ] I wrote the mini cheat-sheet (1 page per lecture) by hand
+
+
+==============================================================
+ 15. ADD YOUR NEW LECTURES HERE
+==============================================================
+ (Lec 19 notes: add here if your playlist had one.)
+
+ LEC __ : ______________________________
+   Definition:
+   Rules:
+   Traps:
+   Interview Q&A:
+
+ LEC __ : ______________________________
+   Definition:
+   Rules:
+   Traps:
+   Interview Q&A:
+
+ My doubts (write here, send to Claude in batches):
+   1.
+   2.
+   3.
+==============================================================
