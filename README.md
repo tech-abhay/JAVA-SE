@@ -53,8 +53,8 @@ java-se-backend-fundamentals/
 | Phase | Topics | Status |
 |-------|--------|--------|
 | Basics | variables, loops, arrays, functions, objects, static/final | Done |
-| OOP | inheritance, abstraction, interfaces, encapsulation | In progress |
-| Strings, Arrays, Exceptions | String pool, StringBuilder, custom exceptions | Pending |
+| OOP | inheritance, abstraction, interfaces, encapsulation | Done |
+| Strings, Arrays, Exceptions | String pool, StringBuilder, custom exceptions | In progress |
 | Generics and Collections | Generics, HashMap internals, Comparator | Pending |
 | Functional Java | Lambda, Optional, Streams | Pending |
 | I/O and Date-Time | File I/O, NIO, serialization | Pending |
