@@ -39,16 +39,9 @@ public class first {
 
 
 
-/*Java Explained — What It Is, Why It Exists, and How It Actually Runs
-#
-java
-#
-beginners
-#
-webdev
-#
-programming
-Hey!
+/*
+Java Explained — What It Is, Why It Exists, and How It Actually Runs
+
 
 Let me ask you something.
 
