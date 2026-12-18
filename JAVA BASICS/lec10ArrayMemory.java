@@ -108,7 +108,7 @@ public class lec10ArrayMemory {
      * JVM stores primitive arrays as one continuous block in practice.
      * The GC may MOVE the block, the reference is updated automatically.
      */
-    static void part3_contiguousMemory() {
+     static void part3_contiguousMemory() {
         System.out.println("=== PART 3: Contiguous memory (growing an array) ===");
         int[] small = {1, 2, 3};
         // "growing" = new bigger block + copy. The old block becomes garbage.
