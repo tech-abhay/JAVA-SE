@@ -1,0 +1,1338 @@
+======================================================================
+        JAVA COLLECTION FRAMEWORK - COMPLETE NOTES
+        (Basics se Advanced tak, easy Hinglish mein)
+======================================================================
+
+KAISE PADHEIN:
+  - Chapter 1 se 4  -> BASICS     (pehle ye pakka karo)
+  - Chapter 5 se 9  -> CORE       (List, Set, Queue, Map)
+  - Chapter 10 se 13 -> INTERMEDIATE (Iterator, Comparator, Utility)
+  - Chapter 14 se 17 -> ADVANCED  (HashMap internals, Concurrent, etc.)
+  - Chapter 18 se 20 -> REVISION  (Interview Q&A, Cheat sheet)
+
+INDEX:
+   1. Collection Framework kya hai? Kyu chahiye?
+   2. Hierarchy (poora naksha)
+   3. Collection interface ke common methods
+   4. Generics + Wrapper classes (collection ke liye zaroori)
+   5. List Interface  (ArrayList, LinkedList, Vector, Stack)
+   6. Set Interface   (HashSet, LinkedHashSet, TreeSet)
+   7. Queue aur Deque (PriorityQueue, ArrayDeque)
+   8. Map Interface   (HashMap, LinkedHashMap, TreeMap, Hashtable)
+   9. equals() aur hashCode() ka contract
+  10. Iterator, ListIterator, Fail-Fast
+  11. Comparable vs Comparator
+  12. Collections aur Arrays utility classes
+  13. Immutable collections (List.of, Map.of...)
+  14. HashMap ke andar kya hota hai (Internals)
+  15. ArrayList aur LinkedList internals
+  16. Concurrent Collections (Multi-threading)
+  17. Advanced topics (LRU Cache, Streams, EnumMap, Java 21)
+  18. Time Complexity table
+  19. Kaunsa collection kab use karein?
+  20. Interview Questions + Common Galtiyan
+
+
+######################################################################
+CHAPTER 1: COLLECTION FRAMEWORK KYA HAI?
+######################################################################
+
+Collection = objects ka group (ek jagah bahut saare objects rakhna).
+
+Framework = ready-made classes aur interfaces ka set, jo data ko
+store, search, sort, add, delete karne ke liye bane hain.
+Package: java.util
+
+ARRAY KI PROBLEMS (isliye collection aaya):
+  1. Size FIXED hoti hai.   int[] a = new int[5];  -> badha nahi sakte
+  2. Add/remove karna mushkil (shift karna padta hai)
+  3. Koi ready method nahi (search, sort, contains khud likho)
+  4. Sirf ek hi type ka data
+
+COLLECTION KE FAYDE:
+  1. Size dynamic hai (apne aap badhti/ghatti hai)
+  2. Ready methods: add, remove, contains, sort, size...
+  3. Alag-alag data structure ready hain (list, set, map, queue)
+  4. Code kam likhna padta hai, performance achhi hai
+
+EK LINE MEIN:
+  Array = fixed size, basic
+  Collection = flexible size, powerful, ready-made methods
+
+NOTE: Collection mein sirf OBJECTS store hote hain, primitives
+(int, char...) nahi. Unke liye Wrapper class (Integer, Character)
+use hoti hai. (Chapter 4 mein dekhenge)
+
+
+
+######################################################################
+CHAPTER 2: HIERARCHY (POORA NAKSHA)
+######################################################################
+
+                       Iterable  (interface)
+                          |
+                      Collection (interface)
+          ---------------------------------------------
+          |                 |                      |
+        List               Set                    Queue
+          |                 |                       |
+   ----------------      ------------            -----------------
+   |             |       |    |     |            |             |
+ArrayList LinkedList   Vector HashSet SortedSet  Priority  Queue Deque
+            |           |       |       |                     |
+          (Queue      Stack LinkedHashSet NavigableSet    ArrayDeque
+           bhi hai)                      |
+                                      TreeSet
+
+
+             Map (interface)   <-- ALAG hai, Collection ka child NAHI
+              |
+     -----------------------------
+     |        |         |        |
+  HashMap  Hashtable  SortedMap  ...
+     |                   |
+LinkedHashMap        NavigableMap
+                         |
+                      TreeMap
+
+
+ZAROORI BAATEIN:
+  1. Map, Collection ka child NAHI hai (alag hierarchy hai).
+     Kyunki Map mein data "key-value" pair mein hota hai.
+  2. Collection (singular, "n" ke saath) = INTERFACE
+     Collections (s ke saath)            = UTILITY CLASS
+     Dono alag cheezein hain! Interview mein poochte hain.
+  3. Iterable sabse upar hai, isliye saari collections pe
+     for-each loop chalta hai.
+
+4 MAIN INTERFACES:
+  List  -> order hai, duplicate allowed
+  Set   -> duplicate NAHI allowed
+  Queue -> line (FIFO) jaisa, pehle aaya pehle gaya
+  Map   -> key-value pair, key unique
+
+
+######################################################################
+CHAPTER 3: COLLECTION INTERFACE KE COMMON METHODS
+######################################################################
+
+Ye methods List, Set, Queue sab mein milte hain:
+
+  boolean add(E e)              -> ek element add karo
+  boolean addAll(Collection c)  -> poori collection add karo
+  boolean remove(Object o)      -> ek element hatao
+  boolean removeAll(Collection c)
+  boolean retainAll(Collection c) -> sirf common elements rakho
+  boolean contains(Object o)    -> hai ya nahi?
+  boolean containsAll(Collection c)
+  boolean isEmpty()
+  int size()
+  void clear()                  -> sab hata do
+  Object[] toArray()            -> array mein convert
+  Iterator<E> iterator()        -> ek-ek karke traverse karne ke liye
+  boolean removeIf(Predicate p) -> condition pe delete (Java 8)
+  void forEach(Consumer c)      -> har element pe kaam (Java 8)
+  Stream<E> stream()            -> stream banao (Java 8)
+
+EXAMPLE:
+  Collection<String> c = new ArrayList<>();
+  c.add("Ram");
+  c.add("Shyam");
+  c.add("Ram");
+  System.out.println(c.size());        // 3
+  System.out.println(c.contains("Ram"));// true
+  c.remove("Ram");                     // pehla "Ram" hatega
+  System.out.println(c);               // [Shyam, Ram]
+
+
+######################################################################
+CHAPTER 4: GENERICS + WRAPPER CLASSES
+######################################################################
+
+--- GENERICS ---
+List<String> list = new ArrayList<>();
+        ^ ye type bata raha hai: isme sirf String jayega.
+
+Faayda 1: Compile time pe hi galti pakdi jati hai
+Faayda 2: Cast nahi karna padta
+
+  List list = new ArrayList();      // bina generics (purana tarika)
+  list.add("Hello");
+  list.add(10);                     // koi rok nahi, mix ho gaya
+  String s = (String) list.get(1);  // RUNTIME pe ClassCastException!
+
+  List<String> list2 = new ArrayList<>();
+  list2.add(10);                    // COMPILE ERROR (achha hai!)
+
+Diamond operator  <>  : right side mein type dubara nahi likhna padta.
+  List<String> l = new ArrayList<>();   // Java khud samajh leta hai
+
+(Wildcards <?>, <? extends T>, <? super T> aur PECS aapke
+Generics notes (GenericsNotes.java) mein hain.)
+
+--- WRAPPER CLASSES ---
+Collection mein primitive nahi ja sakta:
+  List<int> l = ...;        // ERROR
+  List<Integer> l = ...;    // SAHI
+
+  Primitive   ->  Wrapper
+  int         ->  Integer
+  double      ->  Double
+  char        ->  Character
+  boolean     ->  Boolean
+  long        ->  Long
+
+AUTOBOXING = primitive se wrapper apne aap:   list.add(5);
+UNBOXING   = wrapper se primitive apne aap:   int x = list.get(0);
+
+--- BADA GOTCHA: remove(int) vs remove(Object) ---
+  List<Integer> list = new ArrayList<>(List.of(10, 20, 30));
+  list.remove(1);                    // INDEX 1 hatega -> [10, 30]
+  list.remove(Integer.valueOf(10));  // VALUE 10 hatega -> [30]
+
+Jab Integer ki list ho to dhyan rakho: seedha number dene par
+Java ise INDEX maanta hai!
+
+
+######################################################################
+CHAPTER 5: LIST INTERFACE
+######################################################################
+
+List ki khasiyat:
+  1. ORDER maintain karti hai (jis order mein daala, wahi rahega)
+  2. DUPLICATE allowed hai
+  3. INDEX se access (0 se shuru)
+  4. NULL allowed (zyadatar implementations mein)
+
+Extra methods (Collection ke upar):
+  E get(int index)
+  E set(int index, E element)       -> replace
+  void add(int index, E element)    -> beech mein insert
+  E remove(int index)
+  int indexOf(Object o)             -> pehli position
+  int lastIndexOf(Object o)
+  List<E> subList(int from, int to) -> [from, to) (to include nahi)
+  void sort(Comparator c)
+  ListIterator<E> listIterator()
+
+List ki 4 main classes: ArrayList, LinkedList, Vector, Stack
+
+======================================================================
+5.1  ArrayList  (SABSE ZYADA USE HOTI HAI)
+======================================================================
+  - Andar se DYNAMIC ARRAY hai (resizable array)
+  - Index se access bahut FAST: O(1)
+  - End mein add fast, beech mein add/remove SLOW (shifting)
+  - Thread-safe NAHI hai
+  - Duplicate + null allowed
+
+EXAMPLE:
+  import java.util.*;
+
+  List<String> names = new ArrayList<>();
+  names.add("Amit");
+  names.add("Ravi");
+  names.add("Amit");            // duplicate chalega
+  names.add(1, "Sita");         // index 1 pe insert
+  System.out.println(names);    // [Amit, Sita, Ravi, Amit]
+  names.set(0, "Raj");          // [Raj, Sita, Ravi, Amit]
+  names.remove("Ravi");         // [Raj, Sita, Amit]
+  System.out.println(names.get(2));       // Amit
+  System.out.println(names.indexOf("Amit"));// 2
+
+  // Traverse karne ke 4 tarike:
+  for (int i = 0; i < names.size(); i++) System.out.println(names.get(i));
+  for (String n : names) System.out.println(n);
+  names.forEach(n -> System.out.println(n));
+  Iterator<String> it = names.iterator();
+  while (it.hasNext()) System.out.println(it.next());
+
+======================================================================
+5.2  LinkedList
+======================================================================
+  - Andar se DOUBLY LINKED LIST hai (har node ko aage aur peeche
+    wale node ka address pata hota hai)
+  - Start/end mein add/remove FAST: O(1)
+  - Index se get SLOW: O(n) (shuru se chalna padta hai)
+  - List bhi hai AUR Deque bhi (queue/stack ki tarah bhi chalti hai)
+  - null allowed, duplicate allowed
+
+  LinkedList<Integer> ll = new LinkedList<>();
+  ll.add(10);
+  ll.addFirst(5);        // [5, 10]
+  ll.addLast(20);        // [5, 10, 20]
+  ll.removeFirst();      // [10, 20]
+  ll.getFirst();         // 10
+  ll.getLast();          // 20
+
+======================================================================
+5.3  ArrayList vs LinkedList  (BAHUT IMPORTANT)
+======================================================================
+  Cheez              ArrayList            LinkedList
+  ------------------------------------------------------------
+  Andar se           Dynamic array        Doubly linked list
+  get(index)         FAST  O(1)           SLOW  O(n)
+  Start mein add     SLOW  O(n)           FAST  O(1)
+  End mein add       FAST  O(1)*          FAST  O(1)
+  Beech mein add     SLOW  O(n)           O(n) (dhundhna padta hai)
+  Memory             Kam                  Zyada (har node mein 2 pointer)
+  Use kab            Zyada padhna         Zyada add/remove start/end pe
+
+  (*amortized: kabhi-kabhi resize hota hai, average O(1))
+
+  THUMB RULE: Confuse ho to ArrayList use karo. Practically ye
+  zyada tar cases mein tez hota hai.
+
+======================================================================
+5.4  Vector  (PURANA / LEGACY)
+======================================================================
+  - ArrayList jaisa hi hai, par SYNCHRONIZED (thread-safe) hai
+  - Isliye slow hai
+  - Capacity badhne pe DOUBLE hoti hai (ArrayList mein 1.5 guna)
+  - Aaj kal use nahi hota. Alternative: ArrayList +
+    Collections.synchronizedList() ya CopyOnWriteArrayList
+
+======================================================================
+5.5  Stack  (LEGACY)
+======================================================================
+  - Vector ka child hai. LIFO (Last In First Out)
+  - Methods: push(), pop(), peek(), empty(), search()
+
+  Stack<Integer> st = new Stack<>();
+  st.push(1); st.push(2); st.push(3);
+  st.peek();   // 3 (hatata nahi)
+  st.pop();    // 3 (hata deta hai)
+
+  NOTE: Stack purana hai. Aaj kal ArrayDeque use karne ki salah
+  di jati hai:  Deque<Integer> st = new ArrayDeque<>();
+                st.push(1); st.pop(); st.peek();
+
+
+######################################################################
+CHAPTER 6: SET INTERFACE
+######################################################################
+
+Set ki khasiyat:
+  1. DUPLICATE NAHI allowed
+  2. Index nahi hota (get(i) nahi hai)
+  3. Sirf Collection ke methods hain (koi naya method nahi)
+
+Agar duplicate add karoge to error nahi aata, bas add() FALSE
+return karta hai aur element add nahi hota.
+
+  Set<String> s = new HashSet<>();
+  System.out.println(s.add("A"));   // true
+  System.out.println(s.add("A"));   // false (already hai)
+
+Set ki 3 main classes: HashSet, LinkedHashSet, TreeSet
+
+======================================================================
+6.1  HashSet
+======================================================================
+  - Andar se HashMap use karta hai
+  - ORDER ki GUARANTEE NAHI (jis order mein daala, wahi nahi aayega)
+  - add / remove / contains  -> average O(1) (bahut fast)
+  - Ek null allowed
+  - Duplicate pakadne ke liye hashCode() aur equals() use karta hai
+    (Chapter 9 zaroor padho)
+
+  Set<Integer> hs = new HashSet<>();
+  hs.add(30); hs.add(10); hs.add(20); hs.add(10);
+  System.out.println(hs);   // order kuch bhi ho sakta hai: [10, 20, 30]
+
+======================================================================
+6.2  LinkedHashSet
+======================================================================
+  - HashSet jaisa hi, par INSERTION ORDER maintain karta hai
+  - Andar HashMap + linked list
+  - Thoda slow aur zyada memory, par order milta hai
+
+  Set<String> lhs = new LinkedHashSet<>();
+  lhs.add("C"); lhs.add("A"); lhs.add("B"); lhs.add("A");
+  System.out.println(lhs);  // [C, A, B]  (jis order mein daala)
+
+  FAYDA: Duplicate hatana + order bachana
+    List<Integer> unique = new ArrayList<>(new LinkedHashSet<>(list));
+
+======================================================================
+6.3  TreeSet
+======================================================================
+  - SORTED order mein rakhta hai (ascending by default)
+  - Andar se Red-Black Tree (self-balancing tree)
+  - add / remove / contains -> O(log n)
+  - NULL allowed NAHI (NullPointerException)
+  - Elements Comparable hone chahiye, ya Comparator dena padega
+    (warna ClassCastException)
+
+  TreeSet<Integer> ts = new TreeSet<>();
+  ts.add(30); ts.add(10); ts.add(20);
+  System.out.println(ts);        // [10, 20, 30]
+
+  Extra (Navigable) methods:
+    ts.first()      -> 10 (sabse chhota)
+    ts.last()       -> 30 (sabse bada)
+    ts.floor(25)    -> 20 (25 ke barabar ya usse chhota mein sabse bada)
+    ts.ceiling(25)  -> 30 (25 ke barabar ya usse bada mein sabse chhota)
+    ts.lower(20)    -> 10 (strictly chhota)
+    ts.higher(20)   -> 30 (strictly bada)
+    ts.headSet(20)  -> [10]        (20 se pehle, 20 include nahi)
+    ts.tailSet(20)  -> [20, 30]    (20 se baad, 20 include)
+    ts.subSet(10,30)-> [10, 20]    (10 include, 30 exclude)
+    ts.descendingSet() -> [30, 20, 10]
+    ts.pollFirst()  -> sabse chhota nikaal ke hata do
+
+  Custom order (descending):
+    TreeSet<Integer> d = new TreeSet<>(Comparator.reverseOrder());
+
+--- SET COMPARISON ---
+  Cheez        HashSet     LinkedHashSet    TreeSet
+  --------------------------------------------------------
+  Order        Koi nahi    Insertion        Sorted
+  Speed        O(1)        O(1)             O(log n)
+  null         1 allowed   1 allowed        Nahi
+  Andar se     HashMap     HashMap+LinkedL  Red-Black Tree
+
+
+######################################################################
+CHAPTER 7: QUEUE AUR DEQUE
+######################################################################
+
+QUEUE = line. FIFO (First In First Out): jo pehle aaya wo pehle jayega.
+(Jaise ticket counter ki line.)
+
+Queue ke 2 tarah ke methods hote hain:
+
+  Kaam          Exception de   Special value de
+  --------------------------------------------------
+  Add           add(e)         offer(e)    (false de)
+  Remove (head) remove()       poll()      (null de)
+  Dekho (head)  element()      peek()      (null de)
+
+  Khali queue pe remove() -> NoSuchElementException
+  Khali queue pe poll()   -> null (error nahi)
+  Isliye zyada tar poll/offer/peek use karte hain.
+
+======================================================================
+7.1  PriorityQueue
+======================================================================
+  - Elements PRIORITY ke hisaab se nikalte hain (FIFO nahi)
+  - Default: MIN-HEAP -> sabse CHHOTA element sabse pehle nikalega
+  - Andar se heap (array mein)
+  - offer / poll -> O(log n),  peek -> O(1)
+  - null allowed NAHI
+  - IMPORTANT: Print karne ya iterate karne pe SORTED order nahi
+    milta! Sirf poll() karne pe sorted order milta hai.
+
+  PriorityQueue<Integer> pq = new PriorityQueue<>();
+  pq.offer(30); pq.offer(10); pq.offer(20);
+  System.out.println(pq.peek());   // 10
+  System.out.println(pq.poll());   // 10
+  System.out.println(pq.poll());   // 20
+  System.out.println(pq.poll());   // 30
+
+  MAX-HEAP (bada pehle):
+    PriorityQueue<Integer> max = new PriorityQueue<>(Collections.reverseOrder());
+
+  Custom object ke saath:
+    PriorityQueue<Student> pq2 = new PriorityQueue<>(
+        (a, b) -> a.marks - b.marks);
+
+  Use cases: Top K elements, task scheduling, Dijkstra algorithm.
+
+======================================================================
+7.2  Deque  (Double Ended Queue - "deck" bolte hain)
+======================================================================
+  Dono taraf se add/remove kar sakte ho. Queue bhi aur Stack bhi.
+
+  addFirst / offerFirst     removeFirst / pollFirst     peekFirst
+  addLast  / offerLast      removeLast  / pollLast      peekLast
+  push(e)  = addFirst       pop() = removeFirst         (Stack ke liye)
+
+  ArrayDeque:
+    - Resizable array se bana, Deque ka sabse achha implementation
+    - Stack ya Queue banane ke liye BEST (Stack aur LinkedList se tez)
+    - null allowed NAHI
+    - Thread-safe nahi
+
+  // Queue ki tarah
+  Queue<String> q = new ArrayDeque<>();
+  q.offer("A"); q.offer("B"); q.offer("C");
+  q.poll();     // A (pehle aaya wo pehle gaya)
+
+  // Stack ki tarah
+  Deque<Integer> stack = new ArrayDeque<>();
+  stack.push(1); stack.push(2);
+  stack.pop();  // 2 (last in first out)
+
+
+######################################################################
+CHAPTER 8: MAP INTERFACE
+######################################################################
+
+Map = data KEY-VALUE pair mein. Jaise dictionary: word (key) -> meaning (value).
+
+Rules:
+  1. KEY UNIQUE hoti hai (duplicate key daalo to purani value replace ho jati hai)
+  2. VALUE duplicate ho sakti hai
+  3. Ek key ek hi value ko point karti hai
+
+Main methods:
+  V put(K key, V value)        -> add/replace
+  V get(Object key)            -> value do (nahi mili to null)
+  V getOrDefault(key, default) -> nahi mili to default do
+  V remove(Object key)
+  boolean containsKey(Object key)
+  boolean containsValue(Object value)
+  int size()
+  boolean isEmpty()
+  void clear()
+  Set<K> keySet()              -> saari keys
+  Collection<V> values()       -> saari values
+  Set<Map.Entry<K,V>> entrySet() -> key-value pairs
+  V putIfAbsent(key, value)    -> sirf tab add jab key na ho
+  V computeIfAbsent(key, fn)
+  V merge(key, value, fn)
+  void forEach((k, v) -> ...)
+
+--- 4 tarike se Map traverse karna ---
+  Map<String, Integer> m = new HashMap<>();
+  m.put("A", 1); m.put("B", 2); m.put("C", 3);
+
+  // 1) entrySet (BEST: key aur value dono chahiye to)
+  for (Map.Entry<String, Integer> e : m.entrySet()) {
+      System.out.println(e.getKey() + " -> " + e.getValue());
+  }
+  // 2) keySet
+  for (String k : m.keySet()) System.out.println(k + " " + m.get(k));
+  // 3) values (sirf values chahiye to)
+  for (Integer v : m.values()) System.out.println(v);
+  // 4) forEach lambda
+  m.forEach((k, v) -> System.out.println(k + " -> " + v));
+
+--- FREQUENCY COUNT (bahut common question) ---
+  String s = "banana";
+  Map<Character, Integer> freq = new HashMap<>();
+  for (char c : s.toCharArray()) {
+      freq.put(c, freq.getOrDefault(c, 0) + 1);
+  }
+  // ya:   freq.merge(c, 1, Integer::sum);
+  System.out.println(freq);   // {a=3, b=1, n=2}
+
+--- computeIfAbsent (list wala map banane ke liye) ---
+  Map<String, List<String>> map = new HashMap<>();
+  map.computeIfAbsent("fruits", k -> new ArrayList<>()).add("Apple");
+  map.computeIfAbsent("fruits", k -> new ArrayList<>()).add("Mango");
+  // {fruits=[Apple, Mango]}
+
+======================================================================
+8.1  HashMap
+======================================================================
+  - Sabse zyada use hone wala Map
+  - ORDER ki guarantee nahi
+  - get / put -> average O(1)
+  - EK null key allowed, multiple null values allowed
+  - Thread-safe nahi
+  - Andar: array + linked list + tree (Chapter 14 mein detail)
+
+======================================================================
+8.2  LinkedHashMap
+======================================================================
+  - HashMap + INSERTION ORDER (ya access order)
+  - LRU Cache banane ke kaam aata hai (Chapter 17)
+
+======================================================================
+8.3  TreeMap
+======================================================================
+  - KEYS ke hisaab se SORTED
+  - Andar Red-Black Tree, O(log n)
+  - null KEY allowed nahi (null value allowed)
+  - Extra methods: firstKey(), lastKey(), floorKey(), ceilingKey(),
+    higherKey(), lowerKey(), headMap(), tailMap(), subMap(),
+    firstEntry(), lastEntry(), descendingMap()
+
+  TreeMap<Integer, String> tm = new TreeMap<>();
+  tm.put(30, "C"); tm.put(10, "A"); tm.put(20, "B");
+  System.out.println(tm);            // {10=A, 20=B, 30=C}
+  System.out.println(tm.firstKey()); // 10
+  System.out.println(tm.floorKey(25)); // 20
+
+======================================================================
+8.4  Hashtable  (PURANA / LEGACY)
+======================================================================
+  - HashMap jaisa, par SYNCHRONIZED (poora map lock hota hai -> slow)
+  - null key AUR null value DONO allowed nahi
+  - Aaj kal use nahi karte. Alternative: ConcurrentHashMap
+
+--- MAP COMPARISON ---
+  Cheez       HashMap     LinkedHashMap  TreeMap      Hashtable
+  -----------------------------------------------------------------
+  Order       Koi nahi    Insertion      Sorted(key)  Koi nahi
+  Speed       O(1)        O(1)           O(log n)     O(1) slow
+  null key    1 allowed   1 allowed      Nahi         Nahi
+  null value  Allowed     Allowed        Allowed      Nahi
+  Thread-safe Nahi        Nahi           Nahi         Haan (slow)
+
+
+######################################################################
+CHAPTER 9: equals() AUR hashCode() KA CONTRACT
+######################################################################
+
+HashSet, HashMap jaise hash-based collections duplicate pehchanne
+ke liye in 2 methods pe depend karte hain.
+
+CONTRACT (rule):
+  1. Agar a.equals(b) TRUE hai  ->  a.hashCode() == b.hashCode() HONA CHAHIYE
+  2. Agar hashCode same hai to equals true hona ZAROORI NAHI
+     (collision ho sakta hai)
+  3. Ek object ka hashCode jab tak data na badle, same rehna chahiye
+
+PROBLEM (agar override nahi kiya):
+  class Student {
+      int id; String name;
+      Student(int id, String name) { this.id = id; this.name = name; }
+  }
+  Set<Student> set = new HashSet<>();
+  set.add(new Student(1, "Ram"));
+  set.add(new Student(1, "Ram"));
+  System.out.println(set.size());   // 2 !!  (dono alag objects maane gaye)
+
+SOLUTION (dono methods override karo):
+  class Student {
+      int id; String name;
+      Student(int id, String name) { this.id = id; this.name = name; }
+
+      @Override
+      public boolean equals(Object o) {
+          if (this == o) return true;
+          if (o == null || getClass() != o.getClass()) return false;
+          Student s = (Student) o;
+          return id == s.id && Objects.equals(name, s.name);
+      }
+
+      @Override
+      public int hashCode() {
+          return Objects.hash(id, name);
+      }
+  }
+  // Ab set.size() = 1
+
+HASHMAP LOOKUP KA TARIKA (2 step):
+  Step 1: hashCode() se bucket dhundho
+  Step 2: us bucket mein equals() se sahi key dhundho
+
+IMPORTANT: Agar key ke fields badal diye (mutable key) to hashCode
+badal jayega aur map us object ko dhundh nahi payega. Isliye
+String, Integer jaise IMMUTABLE objects ko key banana best hai.
+
+NOTE: TreeSet/TreeMap equals/hashCode nahi, compareTo()/compare() use
+karte hain. Agar compareTo 0 de, to use duplicate maana jata hai.
+
+
+######################################################################
+CHAPTER 10: ITERATOR, ListIterator, FAIL-FAST
+######################################################################
+
+--- Iterator ---
+Collection ke elements ko ek-ek karke traverse karne ka tool.
+  boolean hasNext()   -> aur element hai?
+  E next()            -> agla element do
+  void remove()       -> abhi jo element mila, use hata do
+
+  List<Integer> list = new ArrayList<>(List.of(1, 2, 3, 4, 5));
+  Iterator<Integer> it = list.iterator();
+  while (it.hasNext()) {
+      int x = it.next();
+      if (x % 2 == 0) it.remove();   // SAFE tarika
+  }
+  System.out.println(list);   // [1, 3, 5]
+
+--- ListIterator (sirf List ke liye) ---
+  - Aage AUR peeche dono taraf chal sakta hai
+  - add(), set() bhi kar sakta hai
+  hasPrevious(), previous(), nextIndex(), previousIndex(), set(e), add(e)
+
+  ListIterator<Integer> li = list.listIterator(list.size());
+  while (li.hasPrevious()) System.out.println(li.previous()); // ulta
+
+--- FAIL-FAST aur ConcurrentModificationException ---
+Traverse karte waqt collection ko direct modify karoge to
+ConcurrentModificationException (CME) aata hai.
+
+  // GALAT:
+  for (Integer x : list) {
+      if (x == 3) list.remove(x);   // CME!
+  }
+
+  // SAHI tarike:
+  // 1) Iterator.remove()
+  // 2) list.removeIf(x -> x == 3);     (sabse aasan)
+  // 3) Naya list banao
+
+Kyu hota hai? Har collection ke andar modCount (modification count)
+hota hai. Iterator banate waqt wo count yaad rakhta hai. Har next()
+pe check karta hai: count badla? Haan -> CME throw.
+
+FAIL-FAST: ArrayList, HashMap, HashSet... (turant error de dete hain)
+FAIL-SAFE: CopyOnWriteArrayList, ConcurrentHashMap...
+           (error nahi dete, copy/snapshot pe kaam karte hain)
+
+NOTE: Fail-fast "best effort" hai, 100% guarantee nahi. Sirf bug
+pakadne ke liye hai, logic isse depend nahi karni chahiye.
+
+
+######################################################################
+CHAPTER 11: Comparable vs Comparator  (SORTING)
+######################################################################
+
+Primitives/String/Integer ko sort karna aasan hai:
+  Collections.sort(list);    ya    list.sort(null);
+
+Par apni class (Student) ko sort karna ho to Java ko batana padega
+ki kis basis pe sort kare. Iske 2 tarike hain:
+
+======================================================================
+11.1  Comparable  (Natural order, class ke ANDAR)
+======================================================================
+  package: java.lang
+  Method : int compareTo(T other)
+  Ek hi tarah ka sorting order define kar sakte ho.
+
+  class Student implements Comparable<Student> {
+      int id; String name; int marks;
+      Student(int id, String name, int marks) {...}
+
+      @Override
+      public int compareTo(Student other) {
+          return Integer.compare(this.id, other.id);  // id ke hisaab se
+      }
+  }
+  Collections.sort(students);   // ab chalega
+
+  compareTo ka matlab:
+     negative  -> this pehle aayega
+     zero      -> dono barabar
+     positive  -> this baad mein aayega
+
+======================================================================
+11.2  Comparator  (Custom order, class ke BAHAR)
+======================================================================
+  package: java.util
+  Method : int compare(T a, T b)
+  Alag-alag basis pe sort kar sakte ho (naam, marks, age...).
+  Original class ko badalna nahi padta.
+
+  // Marks ke hisaab se
+  students.sort((a, b) -> Integer.compare(a.marks, b.marks));
+
+  // Modern tarika (Java 8):
+  students.sort(Comparator.comparingInt(s -> s.marks));
+  students.sort(Comparator.comparing(s -> s.name));
+
+  // Descending:
+  students.sort(Comparator.comparingInt((Student s) -> s.marks).reversed());
+
+  // Pehle marks (desc), phir name (asc):
+  students.sort(
+      Comparator.comparingInt((Student s) -> s.marks).reversed()
+                .thenComparing(s -> s.name));
+
+  // null handle:
+  Comparator.nullsFirst(Comparator.naturalOrder());
+
+--- GALTI SE BACHO ---
+  // GALAT (overflow ho sakta hai bade numbers pe):
+  return a.marks - b.marks;
+  // SAHI:
+  return Integer.compare(a.marks, b.marks);
+
+--- Comparable vs Comparator ---
+  Comparable                       Comparator
+  --------------------------------------------------------------
+  java.lang package                java.util package
+  compareTo(o)                     compare(o1, o2)
+  Class ke andar likhte hain       Class ke bahar likhte hain
+  Sirf 1 natural order             Kai orders ban sakte hain
+  Class modify karni padti hai     Class modify nahi karni padti
+
+  TreeSet/TreeMap/PriorityQueue mein bhi yahi use hota hai:
+    new TreeSet<>(comparator);
+
+  Collections.sort / List.sort -> TimSort use karta hai (STABLE sort:
+  barabar elements ka original order bana rehta hai).
+
+
+######################################################################
+CHAPTER 12: Collections AUR Arrays UTILITY CLASSES
+######################################################################
+
+--- Collections (java.util) : static helper methods ---
+  Collections.sort(list)                  -> sort
+  Collections.sort(list, comparator)
+  Collections.reverse(list)               -> ulta
+  Collections.shuffle(list)               -> random mix
+  Collections.max(c) / Collections.min(c)
+  Collections.swap(list, i, j)
+  Collections.frequency(c, obj)           -> kitni baar aaya
+  Collections.binarySearch(list, key)     -> list SORTED honi chahiye
+  Collections.reverseOrder()              -> descending comparator
+  Collections.emptyList() / singletonList(x)
+  Collections.unmodifiableList(list)      -> read-only VIEW
+  Collections.synchronizedList(list)      -> thread-safe wrapper
+  Collections.addAll(c, a, b, c)
+  Collections.nCopies(3, "Hi")            -> [Hi, Hi, Hi]
+  Collections.disjoint(c1, c2)            -> koi common nahi?
+
+--- Arrays (java.util) ---
+  Arrays.sort(arr)                  -> array sort
+  Arrays.toString(arr)              -> print ke liye
+  Arrays.deepToString(arr2D)
+  Arrays.fill(arr, 0)
+  Arrays.copyOf(arr, newLen)
+  Arrays.copyOfRange(arr, from, to)
+  Arrays.equals(a, b)
+  Arrays.binarySearch(arr, key)
+  Arrays.asList(1, 2, 3)            -> array ko List mein
+
+  GOTCHA: Arrays.asList() FIXED-SIZE list deti hai
+    List<Integer> l = Arrays.asList(1, 2, 3);
+    l.set(0, 10);    // chalega
+    l.add(4);        // UnsupportedOperationException!
+    Poori mutable list chahiye to:
+    List<Integer> l2 = new ArrayList<>(Arrays.asList(1, 2, 3));
+
+  GOTCHA 2: int[] ko asList mat do:
+    Arrays.asList(new int[]{1,2,3})  -> List<int[]> banti hai (size 1!)
+    Integer[] use karo.
+
+--- Array <-> List conversion ---
+  List -> Array :  list.toArray(new String[0]);
+  Array -> List :  new ArrayList<>(Arrays.asList(arr));
+
+
+######################################################################
+CHAPTER 13: IMMUTABLE COLLECTIONS  (Java 9+)
+######################################################################
+
+Immutable = ek baar bana diya, phir badal nahi sakte (add/remove/set
+karne pe UnsupportedOperationException).
+
+  List<Integer> l = List.of(1, 2, 3);
+  Set<String>  s = Set.of("A", "B");
+  Map<String,Integer> m = Map.of("A", 1, "B", 2);
+  Map<String,Integer> m2 = Map.ofEntries(Map.entry("A", 1), Map.entry("B", 2));
+
+  l.add(4);   // UnsupportedOperationException
+
+NIYAM:
+  1. null allowed NAHI (NullPointerException)
+  2. Set.of / Map.of mein duplicate element/key doge to
+     IllegalArgumentException
+  3. Set.of / Map.of ka iteration ORDER fix nahi (har run mein badal
+     sakta hai)
+  4. Copy banane ke liye: List.copyOf(list)  (Java 10)
+  5. stream().toList() (Java 16) bhi unmodifiable list deta hai
+
+--- unmodifiableList vs List.of ---
+  List<String> original = new ArrayList<>();
+  List<String> view = Collections.unmodifiableList(original);
+  original.add("X");
+  System.out.println(view);   // [X]  <- view mein bhi dikhega!
+  (unmodifiableList sirf ek VIEW hai, copy nahi. List.of asli immutable hai.)
+
+Faayde: thread-safe, bugs kam, constant data ke liye best.
+
+
+######################################################################
+CHAPTER 14: HashMap KE ANDAR KYA HOTA HAI (INTERNALS)   [ADVANCED]
+######################################################################
+
+(Interview ka favourite topic!)
+
+--- STRUCTURE ---
+HashMap andar se ek ARRAY hai jiske har slot ko BUCKET kehte hain.
+  Node<K,V>[] table;
+Har Node mein: hash, key, value, next (agla node)
+
+  Index:    0      1      2      3     ... 15
+          [null] [Node] [null] [Node]
+                   |             |
+                 [Node]        [Node] -> [Node]   (collision!)
+
+--- DEFAULTS ---
+  Default capacity    = 16 (bucket ki sankhya, hamesha power of 2)
+  Load factor         = 0.75
+  Threshold           = capacity x load factor = 16 x 0.75 = 12
+
+--- put(key, value) KAISE KAAM KARTA HAI ---
+  Step 1: key.hashCode() nikalo
+  Step 2: Hash ko mix karo:   hash = h ^ (h >>> 16)
+          (upar ke bits ko neeche mila do taaki distribution achha ho)
+  Step 3: Index nikalo:       index = (n - 1) & hash
+          (n = table size; ye modulo ka tez tarika hai)
+  Step 4: Us bucket mein dekho:
+          - Bucket KHALI hai    -> naya node wahin rakh do
+          - Bucket mein node hai (COLLISION):
+               * Har node se equals() se check karo.
+                 Same key mili -> value REPLACE kar do
+                 Nahi mili     -> list ke END mein naya node jodo
+  Step 5: size > threshold ho gaya? -> RESIZE (capacity DOUBLE)
+
+--- get(key) ---
+  Wahi hash + index nikalo -> bucket mein jao -> hash aur equals()
+  se sahi key dhundho -> value return, nahi mili to null.
+
+--- COLLISION kya hai? ---
+  Jab 2 alag keys ka index same aa jaye. Dono ek hi bucket mein
+  linked list ki tarah judte hain.
+
+--- JAVA 8 SE: TREEIFICATION ---
+  Agar ek bucket mein bahut saare nodes ho jayein to linked list
+  slow (O(n)) ho jati hai. Isliye:
+    - Bucket mein 8 ya zyada nodes (TREEIFY_THRESHOLD = 8) AUR
+      table ki capacity kam se kam 64 ho
+        -> linked list ko RED-BLACK TREE mein badal do (O(log n))
+    - Agar table 64 se chhoti hai to treeify nahi karta, balki
+      table RESIZE karta hai
+    - Nodes 6 ya kam reh jayein (UNTREEIFY_THRESHOLD = 6)
+        -> wapas linked list
+
+  Isse worst case O(n) se O(log n) ho gaya.
+
+--- RESIZE / REHASHING ---
+  Jab size threshold (12) cross kare:
+    - Naya array banta hai, size DOUBLE (16 -> 32)
+    - Saare purane nodes naye array mein dubara place hote hain
+    - Ye mehenga kaam hai (O(n)), isliye pehle se andaza ho to
+      capacity de do:  new HashMap<>(1000);
+
+--- LOAD FACTOR KA MATLAB ---
+  0.75 = time aur space ka achha balance.
+  Kam load factor -> collision kam, par memory zyada.
+  Zyada load factor -> memory kam, par collision zyada, slow.
+
+--- null KEY ---
+  null key ka hash 0 hota hai, isliye wo hamesha bucket 0 mein jati hai.
+
+--- HashSet andar se ---
+  HashSet ke andar ek HashMap hota hai. Jo bhi add karte ho wo KEY
+  ban jata hai, aur value mein ek dummy object (PRESENT) rakha hota hai.
+  Isiliye HashSet ke duplicate rules wahi hain jo HashMap ki key ke.
+
+--- LinkedHashMap / TreeMap andar se ---
+  LinkedHashMap = HashMap + saare nodes ke beech doubly linked list
+                  (order yaad rakhne ke liye)
+  TreeMap       = Red-Black Tree, keys compare karke sorted rakhta hai
+
+
+######################################################################
+CHAPTER 15: ArrayList AUR LinkedList INTERNALS   [ADVANCED]
+######################################################################
+
+--- ArrayList ---
+  Andar:  Object[] elementData;
+  - new ArrayList<>() -> shuru mein khali array hota hai
+  - PEHLA add() karte hi capacity 10 ho jati hai
+  - Jab bhar jaye: nayi capacity = purani + purani/2  (~1.5 guna)
+    Naya bada array banta hai, purana data copy hota hai (O(n))
+  - Isliye add ka amortized cost O(1) hai
+  - Capacity pehle se pata ho to:  new ArrayList<>(1000);
+    ya  list.ensureCapacity(1000);
+  - Zyada jagah bachi ho to: list.trimToSize();
+  - Beech mein add/remove: aage ke saare elements shift hote hain O(n)
+  - Memory ke liye cache-friendly hota hai (continuous memory)
+
+  size  vs  capacity:
+     size     = kitne elements abhi hain
+     capacity = andar array kitna bada hai
+
+--- LinkedList ---
+  Andar: first, last pointer + Node<E> { E item; Node next; Node prev; }
+  - Har element ke saath 2 extra pointer = zyada memory
+  - get(i): size ka aadha dekh ke shuru ya end se chalta hai, phir
+    bhi O(n)
+  - Start/end pe add/remove: bas pointers badalne hain -> O(1)
+  - Memory mein bikhra hota hai, isliye practically ArrayList se
+    aksar slow padta hai
+
+
+######################################################################
+CHAPTER 16: CONCURRENT COLLECTIONS (MULTI-THREADING)   [ADVANCED]
+######################################################################
+
+PROBLEM: ArrayList, HashMap, HashSet... thread-safe NAHI hain.
+Do threads ek saath modify karein to data corrupt, ya
+ConcurrentModificationException ho sakta hai.
+
+--- TARIKA 1: Synchronized wrappers ---
+  List<String> sl = Collections.synchronizedList(new ArrayList<>());
+  Map<String,Integer> sm = Collections.synchronizedMap(new HashMap<>());
+  - Har method pe lock lagta hai -> slow
+  - Iterate karte waqt MANUAL lock zaroori:
+      synchronized (sl) { for (String s : sl) {...} }
+
+--- TARIKA 2: Concurrent collections (java.util.concurrent) ---
+
+1) ConcurrentHashMap  (HashMap ka thread-safe, tez version)
+   - Hashtable ki tarah poora map lock NAHI karta
+   - Java 7: Segment-based locking
+   - Java 8+: CAS (compare-and-swap) + sirf ek bucket ke pehle node
+     pe synchronized lock. Isliye bahut saare threads ek saath kaam
+     kar sakte hain
+   - get() lock-free hai (bahut fast)
+   - null key aur null value DONO allowed nahi
+   - Iterator fail-safe hai (CME nahi aata)
+   - Atomic methods: putIfAbsent, computeIfAbsent, merge, compute
+
+   ConcurrentHashMap<String,Integer> chm = new ConcurrentHashMap<>();
+   chm.merge("hits", 1, Integer::sum);   // thread-safe counter
+
+   GOTCHA: check-then-act pattern thread-safe nahi:
+     if (!chm.containsKey(k)) chm.put(k, v);   // GALAT
+     chm.putIfAbsent(k, v);                    // SAHI (atomic)
+
+2) CopyOnWriteArrayList / CopyOnWriteArraySet
+   - Har write (add/remove/set) pe poori array ki NAYI COPY banti hai
+   - Read bahut tez aur lock-free, iterator snapshot pe chalta hai
+     (CME kabhi nahi)
+   - Write mehenga hai -> use kab: READ zyada, WRITE bahut kam
+     (jaise listeners ki list)
+
+3) BlockingQueue  (Producer-Consumer pattern ke liye)
+   - put(e): queue bhari ho to WAIT karta hai (block)
+   - take(): queue khali ho to WAIT karta hai
+   - Types:
+       ArrayBlockingQueue   -> fixed size, array-based
+       LinkedBlockingQueue  -> optional bound, linked nodes
+       PriorityBlockingQueue-> priority wali
+       DelayQueue, SynchronousQueue
+
+   BlockingQueue<Integer> q = new LinkedBlockingQueue<>(10);
+   // Producer thread:  q.put(5);
+   // Consumer thread:  int x = q.take();
+
+4) ConcurrentLinkedQueue / ConcurrentLinkedDeque
+   - Non-blocking, lock-free thread-safe queue
+
+5) ConcurrentSkipListMap / ConcurrentSkipListSet
+   - TreeMap / TreeSet ka thread-safe SORTED version
+
+--- Legacy vs Modern (yaad rakho) ---
+  Vector      -> ArrayList + synchronizedList / CopyOnWriteArrayList
+  Hashtable   -> ConcurrentHashMap
+  Stack       -> ArrayDeque (single thread) / ConcurrentLinkedDeque
+
+
+######################################################################
+CHAPTER 17: ADVANCED TOPICS
+######################################################################
+
+======================================================================
+17.1  LRU CACHE (LinkedHashMap se)
+======================================================================
+LRU = Least Recently Used. Cache bhar jaye to sabse purana (jo sabse
+der se use nahi hua) hata do.
+
+  class LRUCache<K, V> extends LinkedHashMap<K, V> {
+      private final int capacity;
+
+      LRUCache(int capacity) {
+          super(capacity, 0.75f, true);   // true = ACCESS ORDER
+          this.capacity = capacity;
+      }
+
+      @Override
+      protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+          return size() > capacity;       // limit cross hui to purana hatao
+      }
+  }
+
+  LRUCache<Integer,String> c = new LRUCache<>(2);
+  c.put(1, "A"); c.put(2, "B");
+  c.get(1);          // 1 recently use hua
+  c.put(3, "C");     // 2 hat jayega (sabse purana)
+  System.out.println(c.keySet());   // [1, 3]
+
+======================================================================
+17.2  STREAMS ke saath Collections (Java 8+)
+======================================================================
+  List<Integer> nums = List.of(1, 2, 3, 4, 5, 6);
+
+  // Filter + map + collect
+  List<Integer> sq = nums.stream()
+      .filter(n -> n % 2 == 0)
+      .map(n -> n * n)
+      .collect(Collectors.toList());          // [4, 16, 36]
+
+  // Sum, max
+  int sum = nums.stream().mapToInt(Integer::intValue).sum();
+  Optional<Integer> mx = nums.stream().max(Integer::compare);
+
+  // Group karna
+  Map<Boolean, List<Integer>> parts =
+      nums.stream().collect(Collectors.partitioningBy(n -> n % 2 == 0));
+
+  List<String> words = List.of("apple", "bat", "cat", "avocado");
+  Map<Character, List<String>> byFirst =
+      words.stream().collect(Collectors.groupingBy(w -> w.charAt(0)));
+  // {a=[apple, avocado], b=[bat], c=[cat]}
+
+  // Distinct, sorted, limit
+  nums.stream().distinct().sorted().limit(3).forEach(System.out::println);
+
+  // Set / Map mein collect
+  Set<Integer> st = nums.stream().collect(Collectors.toSet());
+  Map<String,Integer> lenMap = words.stream()
+      .collect(Collectors.toMap(w -> w, String::length));
+
+  NOTE: Collectors.toMap mein duplicate key aayi to
+  IllegalStateException. Merge function do:
+      Collectors.toMap(k, v, (a, b) -> a)
+
+======================================================================
+17.3  EnumMap aur EnumSet
+======================================================================
+  - Jab key ENUM ho to HashMap/HashSet ki jagah ye use karo
+  - Bahut fast aur kam memory (andar array use hota hai)
+  - Order enum ke declaration order mein hota hai
+
+  enum Day { MON, TUE, WED }
+  EnumMap<Day,String> em = new EnumMap<>(Day.class);
+  EnumSet<Day> es = EnumSet.of(Day.MON, Day.WED);
+  EnumSet<Day> all = EnumSet.allOf(Day.class);
+
+======================================================================
+17.4  WeakHashMap aur IdentityHashMap  (kam use hote hain)
+======================================================================
+  WeakHashMap     : Key ka koi aur reference na bache to garbage
+                    collector us entry ko hata deta hai (caching mein)
+  IdentityHashMap : Keys ko equals() ki jagah == (reference) se compare
+                    karta hai
+
+======================================================================
+17.5  BitSet  (bahut saare true/false ke liye)
+======================================================================
+  boolean[] ki jagah memory bachane ke liye (1 bit per value).
+
+======================================================================
+17.6  SEQUENCED COLLECTIONS  (Java 21)
+======================================================================
+  Java 21 mein "order wali" collections ke liye common methods aaye:
+    getFirst(), getLast(), addFirst(), addLast(),
+    removeFirst(), removeLast(), reversed()
+  List, Deque, LinkedHashSet, SortedSet, LinkedHashMap pe ye chalte hain.
+
+  List<Integer> l = new ArrayList<>(List.of(1, 2, 3));
+  l.getFirst();   // 1   (pehle list.get(0) likhna padta tha)
+  l.getLast();    // 3   (pehle list.get(list.size()-1))
+  l.reversed();   // [3, 2, 1]  (view)
+
+  (Ye sirf Java 21+ mein milta hai. Purane version mein nahi chalega.)
+
+======================================================================
+17.7  Sorting algorithms jo Java use karta hai
+======================================================================
+  Collections.sort / List.sort / Arrays.sort(Object[]) -> TimSort
+        (stable, worst case O(n log n))
+  Arrays.sort(int[])  (primitives) -> Dual-Pivot Quicksort
+        (stable nahi, par primitives mein farak nahi padta)
+
+======================================================================
+17.8  Generics ke saath PECS (yaad dilane ke liye)
+======================================================================
+  Producer Extends, Consumer Super
+  Jis list se sirf PADHNA hai  -> List<? extends T>
+  Jis list mein sirf LIKHNA hai -> List<? super T>
+  Example: Collections.copy(List<? super T> dest, List<? extends T> src)
+
+
+######################################################################
+CHAPTER 18: TIME COMPLEXITY TABLE
+######################################################################
+
+  Collection         add         remove      get/search   contains
+  ------------------------------------------------------------------
+  ArrayList          O(1)*       O(n)        O(1)         O(n)
+  LinkedList         O(1) ends   O(1) ends   O(n)         O(n)
+  ArrayDeque         O(1)        O(1) ends   -            O(n)
+  HashSet            O(1)        O(1)        -            O(1)
+  LinkedHashSet      O(1)        O(1)        -            O(1)
+  TreeSet            O(log n)    O(log n)    -            O(log n)
+  HashMap            O(1)        O(1)        O(1)         O(1) (key)
+  LinkedHashMap      O(1)        O(1)        O(1)         O(1) (key)
+  TreeMap            O(log n)    O(log n)    O(log n)     O(log n)
+  PriorityQueue      O(log n)    O(log n)    peek: O(1)   O(n)
+
+  * amortized (kabhi resize hone pe O(n), average O(1))
+  - HashMap/HashSet ka worst case: O(log n) (Java 8+, treeify hone ke
+    baad), pehle O(n) hota tha.
+  - HashMap/HashSet ke O(1) ke liye achha hashCode() zaroori hai.
+
+
+######################################################################
+CHAPTER 19: KAUNSA COLLECTION KAB USE KAREIN?
+######################################################################
+
+  Zarurat                                    Use karo
+  ------------------------------------------------------------------
+  Normal list, index se access               ArrayList
+  Bahut baar start/end se add-remove         ArrayDeque / LinkedList
+  Duplicate nahi chahiye, order se matlab nahi HashSet
+  Duplicate nahi + insertion order chahiye   LinkedHashSet
+  Duplicate nahi + sorted chahiye            TreeSet
+  Key-value, fast lookup                     HashMap
+  Key-value + insertion order                LinkedHashMap
+  Key-value + keys sorted                    TreeMap
+  Queue (FIFO)                               ArrayDeque / LinkedList
+  Stack (LIFO)                               ArrayDeque
+  Priority se nikalna (Top K, scheduling)    PriorityQueue
+  Enum keys                                  EnumMap / EnumSet
+  Multi-thread map                           ConcurrentHashMap
+  Multi-thread list (read zyada)             CopyOnWriteArrayList
+  Producer-Consumer                          BlockingQueue
+  Constant, badalna nahi hai                 List.of / Set.of / Map.of
+  LRU cache                                  LinkedHashMap
+
+FLOWCHART JAISA SOCH:
+  Key-value chahiye?
+     Haan -> order chahiye?
+               Nahi -> HashMap
+               Insertion -> LinkedHashMap
+               Sorted    -> TreeMap
+     Nahi -> duplicate allowed?
+               Haan -> ArrayList (ya LinkedList/ArrayDeque)
+               Nahi -> HashSet / LinkedHashSet / TreeSet
+
+
+######################################################################
+CHAPTER 20: INTERVIEW QUESTIONS + COMMON GALTIYAN
+######################################################################
+
+Q1. Collection aur Collections mein kya farak hai?
+A.  Collection = interface (List, Set, Queue iska child hain).
+    Collections = utility class jisme static methods hain (sort, reverse...).
+
+Q2. Array aur ArrayList mein farak?
+A.  Array fixed size, primitives + objects dono. ArrayList dynamic
+    size, sirf objects, ready methods.
+
+Q3. ArrayList vs LinkedList?
+A.  ArrayList: dynamic array, get fast. LinkedList: doubly linked
+    list, start/end pe add-remove fast. (Chapter 5.3)
+
+Q4. HashSet duplicate kaise rokta hai?
+A.  Andar HashMap hai. hashCode() se bucket, equals() se check.
+    Same mila to add nahi hota (false return).
+
+Q5. HashMap kaise kaam karta hai?
+A.  Chapter 14. hash -> index -> bucket -> collision pe linked
+    list / tree -> load factor 0.75 pe resize.
+
+Q6. HashMap vs Hashtable?
+A.  HashMap: non-synchronized, null key/value allowed, tez.
+    Hashtable: synchronized, null allowed nahi, legacy.
+
+Q7. HashMap vs ConcurrentHashMap?
+A.  HashMap thread-safe nahi. ConcurrentHashMap bucket-level locking
+    + CAS se thread-safe aur tez; null allowed nahi.
+
+Q8. HashMap vs TreeMap?
+A.  HashMap: unordered, O(1), 1 null key. TreeMap: sorted by key,
+    O(log n), null key nahi.
+
+Q9. Comparable vs Comparator?
+A.  Chapter 11 ka table.
+
+Q10. Fail-fast aur fail-safe kya hai?
+A.  Fail-fast: traverse karte waqt modify hua to CME throw (ArrayList,
+    HashMap). Fail-safe: CME nahi, copy/snapshot pe chalta hai
+    (CopyOnWriteArrayList, ConcurrentHashMap).
+
+Q11. equals() aur hashCode() dono override kyu karte hain?
+A.  Taaki HashSet/HashMap logical duplicate pehchan sakein. Chapter 9.
+
+Q12. Kya HashMap mein key mutable object ho sakti hai?
+A.  Ho sakti hai par khatarnak hai. Key badalne se hashCode badal jata
+    hai aur entry mil nahi paati. Immutable key best hai.
+
+Q13. HashMap ka default capacity aur load factor?
+A.  16 aur 0.75.
+
+Q14. Treeify kab hota hai?
+A.  Ek bucket mein 8+ nodes aur table capacity 64+ ho to linked list
+    -> Red-Black tree. 6 ya kam par wapas list.
+
+Q15. Map mein kya duplicate key ho sakti hai?
+A.  Nahi. Duplicate key daalne par purani value replace ho jati hai.
+
+Q16. PriorityQueue iterate karne par sorted kyu nahi aata?
+A.  Andar heap hai, poora sorted nahi hota. Sirf poll() se sorted
+    order milta hai.
+
+Q17. Synchronized collections kaise banayein?
+A.  Collections.synchronizedList/Map(), ya concurrent collections.
+
+Q18. ArrayList ki initial capacity aur growth?
+A.  Pehle add pe 10. Phir har bar ~1.5 guna (old + old/2).
+
+Q19. Iterator aur ListIterator mein farak?
+A.  Iterator: sirf aage, har collection pe. ListIterator: aage-peeche,
+    add/set bhi, sirf List pe.
+
+Q20. TreeSet mein null kyu nahi jata?
+A.  Compare karna padta hai, null pe compareTo() NullPointerException deta hai.
+
+--- COMMON GALTIYAN ---
+  1. Loop mein list.remove() karna          -> ConcurrentModificationException
+                                               (removeIf / Iterator use karo)
+  2. List<Integer> mein remove(1) likhna     -> INDEX hatayega, value nahi
+  3. Arrays.asList() ko add/remove karna     -> UnsupportedOperationException
+  4. List.of() ko modify karna               -> UnsupportedOperationException
+  5. equals() override kiya, hashCode() nahi -> HashSet/HashMap mein bug
+  6. Mutable object ko HashMap key banana    -> entry kho jati hai
+  7. PriorityQueue print karke sorted samajhna -> galat, poll karo
+  8. a.marks - b.marks se compare karna      -> overflow, Integer.compare use karo
+  9. Primitives ko collection mein daalne ki koshish -> Wrapper use karo
+ 10. ConcurrentHashMap mein null daalna      -> NullPointerException
+ 11. Vector/Stack/Hashtable ko aaj bhi use karna -> modern alternatives use karo
+ 12. Raw types (List list = new ArrayList()) -> generics use karo
+ 13. HashMap ko multi-thread mein bina sync use karna -> data corrupt
+
+
+######################################################################
+QUICK REVISION CHEAT SHEET (1 PAGE)
+######################################################################
+
+  LIST   : order + duplicate OK + index
+           ArrayList (fast read), LinkedList (fast start/end),
+           Vector/Stack (legacy)
+
+  SET    : no duplicate
+           HashSet (no order, fast), LinkedHashSet (insertion order),
+           TreeSet (sorted, no null)
+
+  QUEUE  : FIFO.  PriorityQueue (min-heap), ArrayDeque (best stack/queue)
+
+  MAP    : key-value, key unique
+           HashMap (fast), LinkedHashMap (insertion/access order),
+           TreeMap (sorted keys), Hashtable (legacy)
+
+  HASHMAP: capacity 16, load 0.75, index=(n-1)&hash,
+           collision -> list -> tree (8+ nodes, cap 64+), resize x2
+
+  ARRAYLIST: initial 10, grow 1.5x
+  
+  EQUALS+HASHCODE: equal objects ka hashCode same hona chahiye
+
+  SORT   : Comparable (natural, andar) vs Comparator (custom, bahar)
+
+  CME    : traverse karte waqt modify mat karo -> Iterator.remove / removeIf
+
+  THREAD-SAFE: ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue
+
+  IMMUTABLE: List.of, Set.of, Map.of (null nahi)
+
+  PECS   : Producer Extends, Consumer Super
+
+======================================================================
+                         ALL THE BEST!
+======================================================================
